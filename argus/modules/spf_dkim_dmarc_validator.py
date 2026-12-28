@@ -19,9 +19,10 @@ def banner():
 def get_txt(name):
     try:
         ans=dns.resolver.resolve(name,"TXT",lifetime=DEFAULT_TIMEOUT)
-        return ["".join(r.strings if hasattr(r,"strings") else r.to_text().strip('"').split('"')) for r in ans]
-    except:
+    except dns.exception.DNSException:
         return []
+    # r.strings holds bytes; long records are split into several chunks
+    return [b"".join(r.strings).decode("utf-8","replace") for r in ans]
 def parse_spf(txts):
     for t in txts:
         if t.lower().startswith("v=spf1"):
